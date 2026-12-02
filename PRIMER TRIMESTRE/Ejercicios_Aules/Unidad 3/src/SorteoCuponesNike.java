@@ -7,79 +7,128 @@ public class SorteoCuponesNike {
         String[][] matrizCupones = new String[5][5];
         String semilla = "NIKE_BLACK_";
         int ncupones;
+        int numero;
+        String respuesta;
 
-        generar_matriz(matrizCupones);
+        try {
+            do {
+                System.out.println("\n*--------------------------*");
+                System.out.println("|   SORTEO DE ZAPATILLAS   |");
+                System.out.println("*--------------------------*");
 
-        System.out.print("\nCuántos cupones quieres generar?: ");
-        ncupones = sc.nextInt();
+                System.out.println("\nBienvenido al programa que realiza una prueba de sorteo para la empresa de zapatillas");
+                System.out.println("-------------------------------------------------------------------------------------");
 
-        while (ncupones > 25){
-            System.out.println("\nEl número de cupones que se pueden generar no puede ser superior a 25.");
-            System.out.print("Introduce otro valor: ");
-            ncupones = sc.nextInt();
+                generar_matriz(matrizCupones);
+
+                System.out.print("\n* Introduce el número de cupones que quieres generar (1-25): ");
+                ncupones = sc.nextInt();
+
+                while (ncupones > 25 || ncupones < 1){
+                    System.out.println("\nEl número de cupones que se pueden generar no puede ser superior a 25 ni inferior a 1.");
+                    System.out.print("Introduce otro valor: ");
+                    ncupones = sc.nextInt();
+                }
+
+                generar_cupones(semilla,ncupones, matrizCupones);
+
+                System.out.print("\n\n* Selecciona una posición para probar suerte (0-24):");
+                numero = sc.nextInt();
+
+                while (numero > 24 || numero < 0){
+                    System.out.println("\nERROR: La posición no puede ser superior a 24 ni inferior a 0.");
+                    System.out.print("Introduce otra posición: ");
+                    numero = sc.nextInt();
+                }
+
+                System.out.println(seleccionar_regalo(numero, matrizCupones));
+
+                System.out.println("\n----------------------------------------");
+                System.out.print("Quieres probar suerte de nuevo? (sí/no): ");
+                respuesta = sc.next();
+
+                if (respuesta.equalsIgnoreCase("si")){
+                    respuesta = "sí";
+                }
+
+                if (respuesta.equalsIgnoreCase("no")){
+                    respuesta = "no";
+                }
+
+                while (respuesta.equals("sí") || respuesta.equals("no")){
+                    System.out.println("\nSolo puedes introducir los valores de (sí/no)");
+                    System.out.print("Inténtalo de nuevo: ");
+                    respuesta = sc.next();
+
+                    if (respuesta.equalsIgnoreCase("si")){
+                        respuesta = "sí";
+                    }
+
+                    if (respuesta.equalsIgnoreCase("no")){
+                        respuesta = "no";
+                    }
+                }
+
+            } while (respuesta.equalsIgnoreCase("sí"));
+
+        } catch (Exception e) {
+            System.out.println("\nERROR: Ese valor no es válido.");;
         }
-
-        generar_cupones(semilla,ncupones, matrizCupones);
     }
 
     public static void generar_matriz(String[][] matriz){
         for (int i = 0; i < matriz.length; i++){
             for (int j = 0; j < matriz[i].length; j++){
                 matriz[i][j] = "*";
-                System.out.print(matriz[i][j] + "\t");
             }
-            System.out.println();
         }
     }
 
     public static void generar_cupones(String semilla,int ncupones,String[][] matriz){
 
-        int contador = 1;
-        int fila = 0;
-        int columna = 0;
-        int posicionY = 0;
-        boolean cuponesRellenados = false;
+        int fila;
+        int columna;
 
         for (int k = 1; k <= ncupones; k++){
             do{
                 fila = (int)(Math.random() * 5);
                 columna = (int)(Math.random() * 5);
-                matriz[fila][columna] = semilla + k;
 
             }while (!matriz[fila][columna].equals("*"));
+
+            matriz[fila][columna] = semilla + k;
         }
 
+        System.out.println("\n\n*---------------------------------*");
+        System.out.println("|   MATRIZ GENERADA CON CUPONES   |");
+        System.out.println("*---------------------------------*\n");
 
         for (int i = 0; i < matriz.length; i++){
             for (int j = 0; j < matriz[i].length; j++){
-                System.out.printf("%-15s" + matriz[i][j]);
+                System.out.printf("%-15s", matriz[i][j]);
             }
             System.out.println();
         }
+    }
 
-//        for (int i = 0; i < matriz.length; i++){
-//
-//            if (!cuponesRellenados){
-//                posicionY = (int)(Math.random() * 5);
-//            }
-//
-//            for (int j = 0; j < matriz[i].length; j++){
-//
-//                if(contador < ncupones + 1 && j == posicionY){
-//                    matriz[i][j] = semilla + contador;
-//                    System.out.printf("%-15s", matriz[i][j]);
-//                    contador++;
-//
-//                }else{
-//                    matriz[i][j] = "*";
-//                    System.out.printf("%-15s", matriz[i][j]);
-//                }
-//
-//                if (i == matriz.length){
-//                    cuponesRellenados = true;
-//                }
-//            }
-//            System.out.println();
-//        }
+    public static String seleccionar_regalo(int numero, String[][] matriz){
+
+        int contador = -1;
+
+        for (int i = 0; i < matriz.length; i++){
+            for (int j = 0; j < matriz[i].length; j++){
+
+                contador++;
+
+                if (!matriz[i][j].equals("*") && contador == numero){
+                    return "\nHas obtenido un premio!!\nPremio: " + matriz[i][j];
+                }
+
+                if (matriz[i][j].equals("*")){
+                    return "\nMala suerte.\nNo has obtenido un premio.";
+                }
+            }
+        }
+        return "";
     }
 }
