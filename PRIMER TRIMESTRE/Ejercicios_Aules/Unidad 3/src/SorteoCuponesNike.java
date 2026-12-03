@@ -9,6 +9,7 @@ public class SorteoCuponesNike {
         int ncupones;
         int numero;
         String respuesta;
+        int[][] descuentos = new int[5][5];
 
         try {
             do {
@@ -42,6 +43,7 @@ public class SorteoCuponesNike {
                 }
 
                 System.out.println(seleccionar_regalo(numero, matrizCupones));
+                mostrar_porcentaje_descuento(matrizCupones, descuentos, numero);
 
                 System.out.println("\n----------------------------------------");
                 System.out.print("Quieres probar suerte de nuevo? (sí/no): ");
@@ -51,21 +53,13 @@ public class SorteoCuponesNike {
                     respuesta = "sí";
                 }
 
-                if (respuesta.equalsIgnoreCase("no")){
-                    respuesta = "no";
-                }
-
-                while (respuesta.equals("sí") || respuesta.equals("no")){
+                while (!respuesta.equalsIgnoreCase("sí") && !respuesta.equalsIgnoreCase("no")){
                     System.out.println("\nSolo puedes introducir los valores de (sí/no)");
                     System.out.print("Inténtalo de nuevo: ");
                     respuesta = sc.next();
 
                     if (respuesta.equalsIgnoreCase("si")){
                         respuesta = "sí";
-                    }
-
-                    if (respuesta.equalsIgnoreCase("no")){
-                        respuesta = "no";
                     }
                 }
 
@@ -120,15 +114,40 @@ public class SorteoCuponesNike {
 
                 contador++;
 
-                if (!matriz[i][j].equals("*") && contador == numero){
-                    return "\nHas obtenido un premio!!\nPremio: " + matriz[i][j];
-                }
+                if (contador == numero){
+                    if (!matriz[i][j].equals("*")){
+                        return "\nHas obtenido un premio!!\nPremio: " + matriz[i][j];
 
-                if (matriz[i][j].equals("*")){
-                    return "\nMala suerte.\nNo has obtenido un premio.";
+                    }else{
+                        return "\nMala suerte.\nNo has obtenido un premio.";
+                    }
+
                 }
             }
         }
         return "";
+    }
+
+    public static void mostrar_porcentaje_descuento(String[][] codigos, int[][] descuentos, int numero){
+
+        int descuentoAleatorio;
+        int contador = -1;
+
+
+
+        for (int i = 0; i < codigos.length; i++){
+            for (int j = 0; j < codigos[i].length; j++){
+
+                contador++;
+
+                if (numero == contador){
+                    if (!codigos[i][j].equals("*")){
+                        descuentoAleatorio = (int) (Math.random() * 16) + 10;
+                        descuentos[i][j] = descuentoAleatorio;
+                        System.out.println("Descuento del " + descuentos[i][j] + "%");
+                    }
+                }
+            }
+        }
     }
 }
