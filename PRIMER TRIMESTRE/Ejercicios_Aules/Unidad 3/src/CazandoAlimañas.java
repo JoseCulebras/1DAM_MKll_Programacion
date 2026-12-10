@@ -2,10 +2,14 @@ import java.util.Scanner;
 
 public class CazandoAlimañas {
     public static void main(String[] args) {
-        String[][] matriz = new String[4][4];
+        Scanner sc = new Scanner(System.in);
 
-        int forma = tipoAlimanya();
+        int forma;
         char[][] tablero = new char[4][4];
+        String opcion;
+        int disparo;
+        int contadorPartes;
+        int contadorDisparo;
 
         System.out.println("\n*----------------------*");
         System.out.println("|   CAZANDO ALIMAÑAS   |");
@@ -13,8 +17,66 @@ public class CazandoAlimañas {
 
         System.out.println("\nDisponemos de un tablero de 4x4 en el cual hay ubicada una alimaña en 4 posiciones consecutivas.");
         System.out.println("Trata de eliminar esta con 8 disparos.\n");
-        generarAlimanya(forma, tablero);
 
+        try {
+            do{
+                forma = tipoAlimanya();
+                contadorPartes = 4;
+                contadorDisparo = 0;
+
+                generarAlimanya(forma, tablero);
+
+                System.out.println("\n- Disparar (d)");
+                System.out.println("- Nueva partida (n)");
+                System.out.println("- Salir (s)");
+
+                System.out.print("\nIntroduce una opción: ");
+                opcion = sc.next();
+
+                while (!opcion.equalsIgnoreCase("d") && !opcion.equalsIgnoreCase("n" ) && !opcion.equalsIgnoreCase("s")){
+                    System.out.print("\nERROR: Introduce una opción válida: ");
+                    opcion = sc.next();
+                }
+
+                if (opcion.equalsIgnoreCase("d")){
+
+                    while (contadorDisparo <= 8){
+                        contadorDisparo++;
+                        System.out.print("\nIntroduce la posición para el disparo Nº" + contadorDisparo + ": ");
+                        disparo = sc.nextInt();
+
+                        while (disparo < 0 || disparo > 15){
+                            System.out.print("\nERROR: Introduce una posición comprendida entre 0 y 15 (disparo Nº" + contadorDisparo + "): ");
+                            disparo = sc.nextInt();
+                        }
+
+                        if (disparar(disparo, tablero)){
+                            contadorPartes--;
+                            System.out.println("\nTocada, te quedan " + contadorPartes + " partes.");
+                        }
+
+                        if (contadorPartes == 0){
+                            System.out.println("\n* ¡Buen cazador! *");
+                            System.out.println("La alimaña ha sido eliminada con " + contadorDisparo + " disparos.\n");
+                            break;
+                        }
+
+                        if (contadorPartes > 0 && contadorDisparo == 8){
+                            System.out.println("\n* Se te ha escapado la alimaña, te han faltado " + contadorPartes + " partes. *\n");
+                            break;
+                        }
+                    }
+                }
+
+                if (opcion.equalsIgnoreCase("s")){
+                    System.out.println("\nHasta la próxima!!");
+                }
+
+            }while (!opcion.equalsIgnoreCase("s"));
+
+        } catch (Exception e) {
+            System.out.println("\nERROR: Debes introducir un valor válido.");;
+        }
     }
 
     public static int tipoAlimanya() {
@@ -94,64 +156,31 @@ public class CazandoAlimañas {
                 }
                 break;
         }
-
-        System.out.println("\nForma: " + forma);
     }
 
     public static boolean disparar(int disparo, char[][] tablero) {
-        Scanner sc = new Scanner(System.in);
 
-        String opcion;
-        int contadorDisparo = 1;
         int contadorPosicionMatriz = -1;
-        int contadorPartes = 4;
 
-        if (contadorPartes != 0){
-            System.out.println("\n- Disparar (d)");
-            System.out.println("- Nueva partida (n)");
-            System.out.println("- Salir (s)");
+        for (int i = 0; i < tablero.length; i++) {
+            for (int j = 0; j < tablero[i].length; j++) {
 
-            System.out.println("\nIntroduce una opción: ");
-            opcion = sc.next();
+                contadorPosicionMatriz++;
 
-            switch (opcion){
-                case "d":
-                    while (contadorDisparo != 8) {
-                        System.out.println("\nIntroduce la posición para el disparo Nº" + contadorDisparo);
-                        disparo = sc.nextInt();
+                if (contadorPosicionMatriz == disparo){
+                    if (tablero[i][j] == '@'){
 
-                        contadorDisparo++;
+                        tablero[i][j] = 'X';
+                        return true;
 
-                        for (int i = 0; i < tablero.length; i++) {
-                            for (int j = 0; j < tablero[i].length; j++) {
-                                contadorPosicionMatriz++;
-                                if (contadorPosicionMatriz == disparo) {
-                                    tablero[i][j] = 'X';
-                                    return true;
+                    }else if (tablero[i][j] == '*' || tablero[i][j] == 'X'){
 
-                                }else if (tablero[i][j] == '*' || tablero[i][j] == 'X'){
-                                    return false;
-                                }
-
-                            }
-                        }
-
-                        if (disparar(disparo, tablero) == true) {
-
-                            contadorPartes = contadorPartes - 1;
-
-                            System.out.println("\nTocada, te quedan " + contadorPartes + " partes.");
-                        }
+                        System.out.println("\nDisparo fallido.");
+                        return false;
                     }
-                    break;
-
-                case "n":
-            }
-
-            if (opcion.equalsIgnoreCase("d")) {
-
-
+                }
             }
         }
+        return false;
     }
 }
